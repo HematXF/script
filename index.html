@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Code Viewer</title>
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    background: #0d1117;
+    font-family: monospace;
+    color: #e6edf3;
+}
+.container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+}
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+.title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #58a6ff;
+}
+button {
+    background: #238636;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+button:hover {
+    background: #2ea043;
+}
+pre {
+    background: #161b22;
+    padding: 15px;
+    border-radius: 10px;
+    overflow-x: auto;
+    border: 1px solid #30363d;
+}
+code {
+    white-space: pre;
+    color: #c9d1d9;
+}
+</style>
+</head>
+<body><div class="container">
+    <div class="header">
+        <div class="title">XFKing Advanced Telegram Tool</div>
+        <button onclick="copyCode()">Copy Code</button>
+    </div><pre><code id="codeBlock"># ===== XFKing Advanced Telegram Tool =====
+
+import os import time
+
+Auto install Telethon
+
+try: from telethon import TelegramClient from telethon.errors import SessionPasswordNeededError from telethon.tl.functions.channels import InviteToChannelRequest except: os.system("pip install telethon") from telethon import TelegramClient from telethon.errors import SessionPasswordNeededError from telethon.tl.functions.channels import InviteToChannelRequest
+
+===== CONFIG =====
+
+api_id = 23877053 api_hash = '989c360358b981dae46a910693ab2f4c'
+
+client = TelegramClient('xfking_session', api_id, api_hash)
+
+===== STYLE =====
+
+def banner(): os.system('clear') print("="*40) print("        XFKing Advanced Tool") print("="*40) print()
+
+def log(text, status="info"): if status == "ok": print(f"[+] {text}") elif status == "error": print(f"[-] {text}") else: print(f"[*] {text}")
+
+===== MAIN =====
+
+async def main(): banner()
+
+source = input("📥 Enter SOURCE group username: ")
+target = input("📤 Enter TARGET group link/username: ")
+
+# Login
+if not await client.is_user_authorized():
+    phone = input("📱 Phone Number: ")
+    await client.send_code_request(phone)
+    code = input("🔐 Code: ")
+
+    try:
+        await client.sign_in(phone, code)
+    except SessionPasswordNeededError:
+        password = input("🔑 2FA Password: ")
+        await client.sign_in(password=password)
+
+    log("Login successful", "ok")
+else:
+    log("Already logged in", "ok")
+
+# Get entities
+source = await client.get_entity(source)
+target = await client.get_entity(target)
+
+log("Fetching members...")
+users = await client.get_participants(source)
+
+added = 0
+failed = 0
+
+for user in users:
+    if user.bot or not user.username:
+        continue
+
+    try:
+        await client(InviteToChannelRequest(target, [user]))
+        log(f"Added: {user.username}", "ok")
+        added += 1
+        time.sleep(1)
+
+    except Exception as e:
+        log(f"Failed: {user.username}", "error")
+        failed += 1
+        time.sleep(2)
+
+print("\n===== RESULT =====")
+print(f"Added: {added}")
+print(f"Failed: {failed}")
+
+===== RUN =====
+
+with client: client.loop.run_until_complete(main())</code></pre>
+
+</div><script>
+function copyCode() {
+    const code = document.getElementById("codeBlock").innerText;
+    navigator.clipboard.writeText(code).then(() => {
+        alert("Code copied successfully!");
+    });
+}
+</script></body>
+</html> 
