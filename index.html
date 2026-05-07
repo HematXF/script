@@ -56,79 +56,102 @@ code {
         <button onclick="copyCode()">Copy Code</button>
     </div><pre><code id="codeBlock"># ===== XFKing Advanced Telegram Tool =====
 
-import os import time
+import os
+import time
 
-Auto install Telethon
+# Auto install Telethon
+try:
+    from telethon import TelegramClient
+    from telethon.errors import SessionPasswordNeededError
+    from telethon.tl.functions.channels import InviteToChannelRequest
+except:
+    os.system("pip install telethon")
+    from telethon import TelegramClient
+    from telethon.errors import SessionPasswordNeededError
+    from telethon.tl.functions.channels import InviteToChannelRequest
 
-try: from telethon import TelegramClient from telethon.errors import SessionPasswordNeededError from telethon.tl.functions.channels import InviteToChannelRequest except: os.system("pip install telethon") from telethon import TelegramClient from telethon.errors import SessionPasswordNeededError from telethon.tl.functions.channels import InviteToChannelRequest
 
-===== CONFIG =====
-
-api_id = 23877053 api_hash = '989c360358b981dae46a910693ab2f4c'
+# ===== CONFIG =====
+api_id = 23877053
+api_hash = '989c360358b981dae46a910693ab2f4c'
 
 client = TelegramClient('xfking_session', api_id, api_hash)
 
-===== STYLE =====
 
-def banner(): os.system('clear') print("="*40) print("        XFKing Advanced Tool") print("="*40) print()
+# ===== STYLE =====
+def banner():
+    os.system('clear')
+    print("="*40)
+    print("        XFKing Advanced Tool")
+    print("="*40)
+    print()
 
-def log(text, status="info"): if status == "ok": print(f"[+] {text}") elif status == "error": print(f"[-] {text}") else: print(f"[*] {text}")
 
-===== MAIN =====
+def log(text, status="info"):
+    if status == "ok":
+        print(f"[+] {text}")
+    elif status == "error":
+        print(f"[-] {text}")
+    else:
+        print(f"[*] {text}")
 
-async def main(): banner()
 
-source = input("📥 Enter SOURCE group username: ")
-target = input("📤 Enter TARGET group link/username: ")
+# ===== MAIN =====
+async def main():
+    banner()
 
-# Login
-if not await client.is_user_authorized():
-    phone = input("📱 Phone Number: ")
-    await client.send_code_request(phone)
-    code = input("🔐 Code: ")
+    source = input("📥 Enter SOURCE group username: ")
+    target = input("📤 Enter TARGET group link/username: ")
 
-    try:
-        await client.sign_in(phone, code)
-    except SessionPasswordNeededError:
-        password = input("🔑 2FA Password: ")
-        await client.sign_in(password=password)
+    # Login
+    if not await client.is_user_authorized():
+        phone = input("📱 Phone Number: ")
+        await client.send_code_request(phone)
+        code = input("🔐 Code: ")
 
-    log("Login successful", "ok")
-else:
-    log("Already logged in", "ok")
+        try:
+            await client.sign_in(phone, code)
+        except SessionPasswordNeededError:
+            password = input("🔑 2FA Password: ")
+            await client.sign_in(password=password)
 
-# Get entities
-source = await client.get_entity(source)
-target = await client.get_entity(target)
+        log("Login successful", "ok")
+    else:
+        log("Already logged in", "ok")
 
-log("Fetching members...")
-users = await client.get_participants(source)
+    # Get entities
+    source = await client.get_entity(source)
+    target = await client.get_entity(target)
 
-added = 0
-failed = 0
+    log("Fetching members...")
+    users = await client.get_participants(source)
 
-for user in users:
-    if user.bot or not user.username:
-        continue
+    added = 0
+    failed = 0
 
-    try:
-        await client(InviteToChannelRequest(target, [user]))
-        log(f"Added: {user.username}", "ok")
-        added += 1
-        time.sleep(1)
+    for user in users:
+        if user.bot or not user.username:
+            continue
 
-    except Exception as e:
-        log(f"Failed: {user.username}", "error")
-        failed += 1
-        time.sleep(2)
+        try:
+            await client(InviteToChannelRequest(target, [user]))
+            log(f"Added: {user.username}", "ok")
+            added += 1
+            time.sleep(1)
 
-print("\n===== RESULT =====")
-print(f"Added: {added}")
-print(f"Failed: {failed}")
+        except Exception as e:
+            log(f"Failed: {user.username}", "error")
+            failed += 1
+            time.sleep(2)
 
-===== RUN =====
+    print("\n===== RESULT =====")
+    print(f"Added: {added}")
+    print(f"Failed: {failed}")
 
-with client: client.loop.run_until_complete(main())</code></pre>
+
+# ===== RUN =====
+with client:
+    client.loop.run_until_complete(main())</code></pre>
 
 </div><script>
 function copyCode() {
